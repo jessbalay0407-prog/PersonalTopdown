@@ -7,6 +7,14 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private LayerMask enemyLayer;
     [SerializeField] private float attackRange = 1.5f;
 
+    private Inventory inventory;   
+    private float attackTimer;     
+
+    private void Awake()           
+    {
+        inventory = GetComponent<Inventory>();
+    }
+
     private void Update()
     {
         // Movimiento
@@ -18,7 +26,7 @@ public class PlayerController : MonoBehaviour
 
         characterController.Move(movementVector * Time.deltaTime * speed);
 
-        // Mirar hacia el mouse
+       
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hitInfo;
 
@@ -30,9 +38,27 @@ public class PlayerController : MonoBehaviour
             transform.LookAt(position);
         }
 
-        // Ataque melee
-        if (Input.GetMouseButtonDown(0))
+        
+        if (attackTimer > 0)
         {
+            attackTimer -= Time.deltaTime;
+        }
+
+        // Ataque melee
+        if (Input.GetMouseButtonDown(0) && attackTimer <= 0)   
+        {
+           
+            float damage = 5f;
+            float cooldown = 0.5f;
+
+            if (inventory != null && inventory.CurrentWeapon != null)
+            {
+                damage = inventory.CurrentWeapon.damage;
+                cooldown = inventory.CurrentWeapon.attackSpeed;
+            }
+
+            attackTimer = cooldown;
+
             Collider[] hitEnemies = Physics.OverlapSphere(
                 transform.position,
                 attackRange,
@@ -41,7 +67,10 @@ public class PlayerController : MonoBehaviour
 
             foreach (Collider enemy in hitEnemies)
             {
-                Debug.Log("Golpeaste a: " + enemy.gameObject.name);
+                if (enemy.TryGetComponent<IDamageable>(out IDamageable damageable))
+                {
+                    damageable.TakeDamage(damage);   
+                }
             }
         }
     }
