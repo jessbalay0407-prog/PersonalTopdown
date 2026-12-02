@@ -132,13 +132,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Enemigo
   health: 300
   reward: {fileID: 11400000, guid: 601df41ddcf996f4d83ffd41ede1f6aa, type: 2}
+  dropPrefab: {fileID: 3725458149286525891, guid: 8e77baa1827976d4fb63af8a9f2025ac, type: 3}
+  dropChance: 1
+  hitByMask:
+    serializedVersion: 2
+    m_Bits: 64
   detectionRadius: 5
   attackRadius: 3
   attackDamage: 15
-  timeBetweenAttacks: 1
+  timeBetweenAttacks: 2
   playerMask:
     serializedVersion: 2
     m_Bits: 64
+  currentState: 0
+  patrolRadius: 4
+  timeBetweenPatrolPoints: 3
+  patrolSpeed: 2
+  chaseSpeed: 2.5
+  confusionTime: 3
+  lookAroundSpeed: 120
+  dashSpeed: 9
+  dashDistance: 4
+  dashHitRadius: 0.9
+  attackerLayer:
+    serializedVersion: 2
+    m_Bits: 8
 --- !u!195 &2093595369607096208
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -149,7 +167,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 1.3
-  m_Speed: 3.5
+  m_Speed: 2.5
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120

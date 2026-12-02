@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
@@ -6,6 +8,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float speed;
     [SerializeField] private LayerMask enemyLayer;
     [SerializeField] private float attackRange = 1.5f;
+
+    [SerializeField] private float interactableRadius = 1.5f;
+    [SerializeField] private LayerMask attackerLayer = 1 << 6;
 
     private Inventory inventory;   
     private float attackTimer;     
@@ -17,7 +22,6 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        // Movimiento
         Vector3 movementVector = Vector3.zero;
 
         movementVector.x = Input.GetAxisRaw("Horizontal");
@@ -26,7 +30,6 @@ public class PlayerController : MonoBehaviour
 
         characterController.Move(movementVector * Time.deltaTime * speed);
 
-       
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hitInfo;
 
@@ -38,13 +41,11 @@ public class PlayerController : MonoBehaviour
             transform.LookAt(position);
         }
 
-        
         if (attackTimer > 0)
         {
             attackTimer -= Time.deltaTime;
         }
 
-        // Ataque melee
         if (Input.GetMouseButtonDown(0) && attackTimer <= 0)   
         {
            
@@ -69,9 +70,42 @@ public class PlayerController : MonoBehaviour
             {
                 if (enemy.TryGetComponent<IDamageable>(out IDamageable damageable))
                 {
-                    damageable.TakeDamage(damage);   
+                    damageable.TryDamage(damage, attackerLayer);
                 }
             }
+        }
+
+        Interaction();
+    }
+
+    private void Interaction()
+    {
+        IInteractable closestInteractable = null;
+        List<Collider> interactableColliders = Physics.OverlapSphere(transform.position + transform.forward, interactableRadius).ToList();
+        float closestDistance = 1000f;
+
+        if (interactableColliders.Count > 0)
+        {
+            foreach (Collider collider in interactableColliders)
+            {
+                if (collider.transform.TryGetComponent<IInteractable>(out IInteractable interactable))
+                {
+                    if (Vector3.Distance(collider.transform.position, transform.position) < closestDistance)
+                    {
+                        closestInteractable = interactable;
+                        closestDistance = Vector3.Distance(collider.transform.position, transform.position);
+                    }
+                }
+            }
+        }
+        else
+        {
+            closestInteractable = null;
+        }
+
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            closestInteractable?.Interact();
         }
     }
 }

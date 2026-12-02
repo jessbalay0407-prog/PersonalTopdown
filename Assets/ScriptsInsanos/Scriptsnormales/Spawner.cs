@@ -14,7 +14,6 @@ public class Spawner : MonoBehaviour
 
     private int enemiesAlive;
 
-    
     public void StartSpawning()
     {
         if (spawningCoroutine != null) { return; }
@@ -31,7 +30,6 @@ public class Spawner : MonoBehaviour
         }
     }
 
-    
     public bool IsWaveFinished()
     {
         return spawningCoroutine == null && enemiesAlive <= 0;

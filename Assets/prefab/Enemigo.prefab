@@ -131,11 +131,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemigo
   health: 100
-  reward: {fileID: 0}
+  reward: {fileID: 11400000, guid: e90c68915d1a40247b1c00c381a73405, type: 2}
+  dropPrefab: {fileID: 3725458149286525891, guid: 8e77baa1827976d4fb63af8a9f2025ac, type: 3}
+  dropChance: 0.3
   detectionRadius: 5
   attackRadius: 2
   attackDamage: 5
-  timeBetweenAttacks: 1
+  timeBetweenAttacks: 1.5
   playerMask:
     serializedVersion: 2
     m_Bits: 64
